@@ -1364,6 +1364,16 @@ body.is-dragging { cursor: grabbing; user-select: none; }
   padding-left: 16px;
   border-left: 3px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
+.dev__feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 18px 0 0;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+.dev__feedback .btn { text-decoration: none; }
 
 @media (max-width: 720px) {
   .dev {
@@ -1372,6 +1382,7 @@ body.is-dragging { cursor: grabbing; user-select: none; }
   }
   .dev__photo { width: 124px; height: 124px; }
   .dev__body { flex-basis: 100%; }
+  .dev__feedback { justify-content: center; }
   .dev__text { padding-left: 0; border-left: 0; text-align: left; }
   .dev::after { font-size: 110px; right: 8px; bottom: -26px; }
 }
