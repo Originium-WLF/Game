@@ -67,7 +67,7 @@
     Object.keys(ui.screens).forEach(function (k) {
       ui.screens[k].classList.toggle('is-active', k === name);
     });
-    ui.topbar.hidden = (name === 'welcome');
+    ui.topbar.classList.toggle('topbar--welcome', name === 'welcome');
     ui.back.hidden = (name === 'levels');          // список уровней — главный экран
     if (title) ui.topbarTitle.textContent = title;
     scrollToTop();
@@ -103,7 +103,7 @@
     var name = ui.nameInput.value.trim();
     if (name.length < 2) {
       ui.nameError.textContent = 'Введите имя — минимум 2 символа.';
-      ui.nameInput.focus();
+      ui.nameInput.focus({ preventScroll: true });
       return;
     }
     ui.nameError.textContent = '';
@@ -119,7 +119,7 @@
     Store.reset();
     ui.nameInput.value = '';
     show('welcome');
-    ui.nameInput.focus();
+    ui.nameInput.focus({ preventScroll: true });
   });
 
   function applyUser(name) {
@@ -591,9 +591,9 @@
       'со ссылкой на пункт стандарта, а следующий уровень открывается только после ' +
       'безупречного прохождения предыдущего.</p>' +
       '<p class="dev__feedback">' +
-        '<span>Если у вас есть пожелания по развитию учебного симулятора, то напишите нам:</span>' +
+        '<span>Если у вас есть пожелания по развитию учебного симулятора, то напишите мне:</span>' +
         '<a class="btn btn--primary" href="https://forms.yandex.ru/u/6b19566549af4760ff3c7d00" ' +
-          'target="_blank" rel="noopener noreferrer">Написать нам</a>' +
+          'target="_blank" rel="noopener noreferrer">Написать мне</a>' +
       '</p>';
 
     box.appendChild(photo);
@@ -676,6 +676,46 @@
     mistakesCount: $('mistakes-count')
   }, showResult);
 
+  // Панель остаётся одного размера, чтобы кнопка сброса всегда была доступна.
+  function bindZoom() {
+    var key = 'sim-trainer-zoom';
+    var panel = document.createElement('div');
+    panel.className = 'zoom-controls';
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', 'Масштаб сайта и заданий');
+    panel.innerHTML =
+      '<button type="button" aria-label="Уменьшить масштаб" title="Уменьшить масштаб">А−</button>' +
+      '<button type="button" title="Сбросить масштаб до 100%"><span aria-live="polite"></span></button>' +
+      '<button type="button" aria-label="Увеличить масштаб" title="Увеличить масштаб">А+</button>';
+    ui.topbar.insertBefore(panel, ui.topbar.querySelector('.theme-toggle'));
+    var buttons = panel.querySelectorAll('button');
+    var value = panel.querySelector('span');
+    var scale = 100;
+
+    function apply(percent) {
+      scale = percent;
+      document.documentElement.style.setProperty('--page-scale', scale / 100);
+      value.textContent = scale + '%';
+      buttons[1].setAttribute('aria-label', 'Масштаб ' + scale + '%. Сбросить до 100%');
+      buttons[0].disabled = scale === 100;
+      buttons[2].disabled = scale === 200;
+    }
+
+    function change(percent) {
+      apply(percent);
+      try { localStorage.setItem(key, String(scale)); } catch (e) { /* приватный режим */ }
+    }
+
+    var savedScale;
+    try { savedScale = Number(localStorage.getItem(key)); } catch (e) { /* без сохранения */ }
+    apply([100, 125, 150, 175, 200].includes(savedScale) ? savedScale : 100);
+    buttons[0].onclick = function () { change(scale - 25); };
+    buttons[1].onclick = function () { change(100); };
+    buttons[2].onclick = function () { change(scale + 25); };
+    ui.topbar.hidden = false;
+  }
+
+  bindZoom();
   Theme.bind();
   Confetti.init($('confetti'));
   Achievements.init($('ach-pop'));
@@ -700,6 +740,6 @@
     openLevels();
   } else {
     show('welcome');
-    ui.nameInput.focus();
+    ui.nameInput.focus({ preventScroll: true });
   }
 })();

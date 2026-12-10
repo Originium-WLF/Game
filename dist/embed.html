@@ -413,7 +413,7 @@ h1, h2, h3 { margin: 0; line-height: 1.15; text-wrap: balance; }
 
 /* ============================= УРОВНИ =================================== */
 
-.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 18px; }
 
 .level {
   text-align: left; font: inherit; cursor: pointer; color: var(--ink);
@@ -914,9 +914,9 @@ body.is-dragging { cursor: grabbing; user-select: none; }
 
 /* =============================== АДАПТИВ ================================ */
 
-@media (min-width: 1020px) {
+@container trainer (min-width: 980px) {
   .playfield { grid-template-columns: minmax(0, 1fr) 350px; align-items: start; }
-  .bank { position: sticky; top: 80px; max-height: calc(100vh - 110px); overflow-y: auto; }
+  .bank { position: sticky; top: 80px; max-height: calc(100vh / var(--page-scale, 1) - 110px); overflow-y: auto; }
   .bank__items { flex-direction: column; flex-wrap: nowrap; }
   .card { max-width: none; }
 }
@@ -1370,6 +1370,16 @@ body.is-dragging { cursor: grabbing; user-select: none; }
   padding-left: 16px;
   border-left: 3px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
+.dev__feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 18px 0 0;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+.dev__feedback .btn { text-decoration: none; }
 
 @media (max-width: 720px) {
   .dev {
@@ -1378,6 +1388,7 @@ body.is-dragging { cursor: grabbing; user-select: none; }
   }
   .dev__photo { width: 124px; height: 124px; }
   .dev__body { flex-basis: 100%; }
+  .dev__feedback { justify-content: center; }
   .dev__text { padding-left: 0; border-left: 0; text-align: left; }
   .dev::after { font-size: 110px; right: 8px; bottom: -26px; }
 }
@@ -1391,7 +1402,7 @@ body.is-dragging { cursor: grabbing; user-select: none; }
   margin: 0 0 30px;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
   gap: 24px 28px;
 }
 
@@ -1522,7 +1533,7 @@ body.is-dragging { cursor: grabbing; user-select: none; }
 .ach {
   list-style: none; margin: 0 0 10px; padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -1586,6 +1597,82 @@ body.is-dragging { cursor: grabbing; user-select: none; }
   transition: background-color .16s;
 }
 .topbar__me:hover { background: var(--surface-2); }
+
+/* Масштаб содержимого. Слой перетаскивания работает в координатах окна. */
+.app { container: trainer / inline-size; zoom: var(--page-scale, 1); }
+.footer { zoom: var(--page-scale, 1); overflow-wrap: anywhere; }
+.drag-layer .card__text { font-size: calc(14px * var(--page-scale, 1)); }
+.drag-layer .card__tag { font-size: calc(10.5px * var(--page-scale, 1)); }
+.topbar__name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar { flex-wrap: wrap; }
+.topbar--welcome { justify-content: flex-end; }
+.topbar--welcome > :not(.theme-toggle, .zoom-controls),
+.topbar--welcome ~ .app .theme-toggle--floating { display: none; }
+.zoom-controls {
+  display: inline-flex;
+  align-items: stretch;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+}
+.zoom-controls button {
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+.zoom-controls button:nth-child(2) { min-width: 66px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.zoom-controls button:last-child { font-size: 20px; }
+.zoom-controls button:disabled { color: var(--ink-faint); cursor: default; }
+.zoom-controls button:enabled:hover { background: var(--accent-soft); }
+.zoom-controls button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 1330px) { .brand__tag { display: none; } }
+@media (max-width: 900px) { .topbar__name, .topbar__title { display: none; } .zoom-controls { margin-left: auto; } }
+@media (max-width: 540px) {
+  .topbar { justify-content: space-between; padding: 6px 10px; }
+  .topbar .brand { display: none; }
+  .topbar--welcome { justify-content: flex-end; }
+  .zoom-controls { margin-left: 0; }
+  .topbar__user { margin-left: auto; }
+}
+@container trainer (max-width: 680px) {
+  .screen { overflow-wrap: anywhere; }
+  .screen--welcome { grid-template-columns: minmax(0, 1fr); }
+  .screen--welcome::before, .screen--welcome::after { width: 75%; }
+  .welcome__facts, .hud__stats { flex-wrap: wrap; }
+  .field__input, .field, .welcome__form, .board-wrap, .bank, .card { min-width: 0; }
+  .field__input { width: 100%; }
+  .b-row { flex-direction: column; align-items: stretch; }
+  .board--layout .b-row { align-items: stretch; }
+  .btn { white-space: normal; }
+  .dev { justify-content: center; }
+  .dev__body { flex-basis: 100%; }
+}
+@container trainer (max-width: 350px) {
+  .welcome, .result, .bank, .dev, .profile, .level, .hud, .overall { padding: 14px 10px; }
+  .welcome__title { font-size: min(30px, 14cqi); }
+  .welcome__facts { gap: 10px; }
+  .hud__level, .dev__name, .result__title { font-size: min(23px, 10cqi); }
+  .dev__label, .welcome__badge { max-width: 100%; letter-spacing: .06em; }
+  .stamp { display: none; }
+  .ach__item, .mistakes__head, .mis, .feedback { flex-wrap: wrap; }
+  .ach__body, .mis__body { flex-basis: 100%; }
+  .dev__photo { width: 96px; height: 96px; }
+  .dev__text { padding-left: 0; border-left: 0; }
+  .board-wrap { padding: 5px; }
+  .board--doc { padding: 20px 10px; background-image: none; }
+  .result__ring, .result__ring svg { width: 100%; max-width: 150px; }
+  .result__stats, .profile__stats { grid-template-columns: 1fr; }
+  .hud__stats { justify-content: center; }
+  .stat { flex: 1 1 78px; }
+  .btn { padding-inline: 10px; }
+}
 
   </style>
   <script>
@@ -4908,7 +4995,7 @@ window.Game = (function () {
     Object.keys(ui.screens).forEach(function (k) {
       ui.screens[k].classList.toggle('is-active', k === name);
     });
-    ui.topbar.hidden = (name === 'welcome');
+    ui.topbar.classList.toggle('topbar--welcome', name === 'welcome');
     ui.back.hidden = (name === 'levels');          // список уровней — главный экран
     if (title) ui.topbarTitle.textContent = title;
     scrollToTop();
@@ -4944,7 +5031,7 @@ window.Game = (function () {
     var name = ui.nameInput.value.trim();
     if (name.length < 2) {
       ui.nameError.textContent = 'Введите имя — минимум 2 символа.';
-      ui.nameInput.focus();
+      ui.nameInput.focus({ preventScroll: true });
       return;
     }
     ui.nameError.textContent = '';
@@ -4960,7 +5047,7 @@ window.Game = (function () {
     Store.reset();
     ui.nameInput.value = '';
     show('welcome');
-    ui.nameInput.focus();
+    ui.nameInput.focus({ preventScroll: true });
   });
 
   function applyUser(name) {
@@ -5430,7 +5517,12 @@ window.Game = (function () {
       'не разложишь их по настоящему бланку руками, — поэтому тренажёр даёт именно ' +
       'практику: студент сам собирает документ, сразу получает разбор каждой ошибки ' +
       'со ссылкой на пункт стандарта, а следующий уровень открывается только после ' +
-      'безупречного прохождения предыдущего.</p>';
+      'безупречного прохождения предыдущего.</p>' +
+      '<p class="dev__feedback">' +
+        '<span>Если у вас есть пожелания по развитию учебного симулятора, то напишите мне:</span>' +
+        '<a class="btn btn--primary" href="https://forms.yandex.ru/u/6b19566549af4760ff3c7d00" ' +
+          'target="_blank" rel="noopener noreferrer">Написать мне</a>' +
+      '</p>';
 
     box.appendChild(photo);
     box.appendChild(body);
@@ -5512,6 +5604,46 @@ window.Game = (function () {
     mistakesCount: $('mistakes-count')
   }, showResult);
 
+  // Панель остаётся одного размера, чтобы кнопка сброса всегда была доступна.
+  function bindZoom() {
+    var key = 'sim-trainer-zoom';
+    var panel = document.createElement('div');
+    panel.className = 'zoom-controls';
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', 'Масштаб сайта и заданий');
+    panel.innerHTML =
+      '<button type="button" aria-label="Уменьшить масштаб" title="Уменьшить масштаб">А−</button>' +
+      '<button type="button" title="Сбросить масштаб до 100%"><span aria-live="polite"></span></button>' +
+      '<button type="button" aria-label="Увеличить масштаб" title="Увеличить масштаб">А+</button>';
+    ui.topbar.insertBefore(panel, ui.topbar.querySelector('.theme-toggle'));
+    var buttons = panel.querySelectorAll('button');
+    var value = panel.querySelector('span');
+    var scale = 100;
+
+    function apply(percent) {
+      scale = percent;
+      document.documentElement.style.setProperty('--page-scale', scale / 100);
+      value.textContent = scale + '%';
+      buttons[1].setAttribute('aria-label', 'Масштаб ' + scale + '%. Сбросить до 100%');
+      buttons[0].disabled = scale === 100;
+      buttons[2].disabled = scale === 200;
+    }
+
+    function change(percent) {
+      apply(percent);
+      try { localStorage.setItem(key, String(scale)); } catch (e) { /* приватный режим */ }
+    }
+
+    var savedScale;
+    try { savedScale = Number(localStorage.getItem(key)); } catch (e) { /* без сохранения */ }
+    apply([100, 125, 150, 175, 200].includes(savedScale) ? savedScale : 100);
+    buttons[0].onclick = function () { change(scale - 25); };
+    buttons[1].onclick = function () { change(100); };
+    buttons[2].onclick = function () { change(scale + 25); };
+    ui.topbar.hidden = false;
+  }
+
+  bindZoom();
   Theme.bind();
   Confetti.init($('confetti'));
   Achievements.init($('ach-pop'));
@@ -5536,7 +5668,7 @@ window.Game = (function () {
     openLevels();
   } else {
     show('welcome');
-    ui.nameInput.focus();
+    ui.nameInput.focus({ preventScroll: true });
   }
 })();
 
